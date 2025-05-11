@@ -1,4 +1,7 @@
 import argparse
+from obfuscator.parser import parse_code
+from obfuscator.transformer import Transformer
+from obfuscator.generators import generate_code
 
 def main():
     parser = argparse.ArgumentParser(description='MiniC Obfuscation Tool')
