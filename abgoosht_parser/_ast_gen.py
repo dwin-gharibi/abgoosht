@@ -1,30 +1,12 @@
-#-----------------------------------------------------------------
-# _ast_gen.py
-#
-# Generates the AST Node classes from a specification given in
-# a configuration file
-#
-# The design of this module was inspired by astgen.py from the
-# Python 2.5 code-base.
-#
-# Eli Bendersky [https://eli.thegreenplace.net/]
-# License: BSD
-#-----------------------------------------------------------------
 from string import Template
 
 
 class ASTCodeGenerator(object):
     def __init__(self, cfg_filename='_c_ast.cfg'):
-        """ Initialize the code generator from a configuration
-            file.
-        """
         self.cfg_filename = cfg_filename
-        self.node_cfg = [NodeCfg(name, contents)
-            for (name, contents) in self.parse_cfgfile(cfg_filename)]
+        self.node_cfg = [NodeCfg(name, contents) for (name, contents) in self.parse_cfgfile(cfg_filename)]
 
     def generate(self, file=None):
-        """ Generates the code into file, an open file buffer.
-        """
         src = Template(_PROLOGUE_COMMENT).substitute(
             cfg_filename=self.cfg_filename)
 
@@ -35,9 +17,6 @@ class ASTCodeGenerator(object):
         file.write(src)
 
     def parse_cfgfile(self, filename):
-        """ Parse the configuration file and yield pairs of
-            (name, contents) for each node.
-        """
         with open(filename, "r") as f:
             for line in f:
                 line = line.strip()
@@ -56,13 +35,6 @@ class ASTCodeGenerator(object):
 
 
 class NodeCfg(object):
-    """ Node configuration.
-
-        name: node name
-        contents: a list of contents - attributes and child nodes
-        See comment at the top of the configuration file for details.
-    """
-
     def __init__(self, name, contents):
         self.name = name
         self.all_entries = []
@@ -147,12 +119,10 @@ class NodeCfg(object):
                     '            yield child\n') % (dict(child=seq_child))
 
             if not (self.child or self.seq_child):
-                # Empty generator
                 src += (
                     '        return\n' +
                     '        yield\n')
         else:
-            # Empty generator
             src += (
                 '        return\n' +
                 '        yield\n')
@@ -164,25 +134,7 @@ class NodeCfg(object):
         return src
 
 
-_PROLOGUE_COMMENT = \
-r'''#-----------------------------------------------------------------
-# ** ATTENTION **
-# This code was automatically generated from the file:
-# $cfg_filename
-#
-# Do not modify it directly. Modify the configuration file and
-# run the generator again.
-# ** ** *** ** **
-#
-# pycparser: c_ast.py
-#
-# AST Node classes.
-#
-# Eli Bendersky [https://eli.thegreenplace.net/]
-# License: BSD
-#-----------------------------------------------------------------
-
-'''
+_PROLOGUE_COMMENT = r''' '''
 
 _PROLOGUE_CODE = r'''
 import sys
