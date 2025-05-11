@@ -1,0 +1,44 @@
+import argparse
+
+def main():
+    parser = argparse.ArgumentParser(description='MiniC Obfuscation Tool')
+    parser.add_argument('-i', '--input', help='Input MiniC file', default='input.mc')
+    parser.add_argument('-o', '--output', help='Output file', default='output.mc')
+    args = parser.parse_args()
+
+    try:
+        with open(args.input, 'r') as f:
+            code = f.read()
+    except Exception as e:
+        print(f"Error reading input file: {str(e)}")
+        return
+
+    ast = parse_code(code)
+    if ast is None:
+        print("Error: Failed to parse AST")
+        return
+
+    try:
+        transformer = Transformer(techniques=[])
+        obfuscated_ast = transformer.transform(ast)
+        
+        if obfuscated_ast is None:
+            obfuscated_ast = ast
+    except Exception as e:
+        print(f"Transformation failed: {str(e)}")
+        return
+
+    obfuscated_code = generate_code(obfuscated_ast)
+    
+    if not obfuscated_code:
+        return
+
+    try:
+        with open(args.output, 'w') as f:
+            f.write(obfuscated_code)
+        print(f"Successfully wrote to {args.output}")
+    except Exception as e:
+        print(f"Error writing output: {str(e)}")
+
+if __name__ == "__main__":
+    main()
