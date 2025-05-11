@@ -177,10 +177,10 @@ class CGenerator(object):
 
     def visit_Compound(self, n):
         s = self._make_indent() + '{\n'
-        self.indent_level += 2
+        self.indent_level += 4
         if n.block_items:
             s += ''.join(self._generate_stmt(stmt) for stmt in n.block_items)
-        self.indent_level -= 2
+        self.indent_level -= 4
         s += self._make_indent() + '}\n'
         return s
 
@@ -325,10 +325,10 @@ class CGenerator(object):
         if members is not None:
             s += '\n'
             s += self._make_indent()
-            self.indent_level += 2
+            self.indent_level += 4
             s += '{\n'
             s += body_function(members)
-            self.indent_level -= 2
+            self.indent_level -= 4
             s += self._make_indent() + '}'
         return s
 
@@ -340,9 +340,9 @@ class CGenerator(object):
 
     def _generate_stmt(self, n, add_indent=False):
         typ = type(n)
-        if add_indent: self.indent_level += 2
+        if add_indent: self.indent_level += 4
         indent = self._make_indent()
-        if add_indent: self.indent_level -= 2
+        if add_indent: self.indent_level -= 4
 
         if typ in (
                 c_ast.Decl, c_ast.Assignment, c_ast.Cast, c_ast.UnaryOp,
