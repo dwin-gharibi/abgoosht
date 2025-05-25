@@ -9,6 +9,8 @@ from obfuscator.techniques.misleading_comments import MisleadingComments
 from obfuscator.techniques.function_splitter import FunctionSplitter
 from obfuscator.techniques.expr_complexifier import ExprComplexifier
 from obfuscator.techniques.alias_generator import AliasGenerator
+from obfuscator.techniques.constant_folding import ConstantFolding
+from obfuscator.techniques.reorder_blocks import ReorderBlocks
 
 
 def main():
@@ -32,7 +34,8 @@ def main():
     try:
         transformer = Transformer(techniques=[VariableRenamer(), DeadCodeInserter(probability=0.9),
                                               IrrelevantLogging(probability=0.9), MisleadingComments(probability=0.5),
-                                              FunctionSplitter(), ExprComplexifier(), AliasGenerator()])
+                                              FunctionSplitter(), ExprComplexifier(), AliasGenerator(),
+                                              ConstantFolding(), ReorderBlocks()])
         obfuscated_ast = transformer.transform(ast)
         
         if obfuscated_ast is None:
