@@ -3,6 +3,7 @@ from obfuscator.parser import parse_code
 from obfuscator.transformer import Transformer
 from obfuscator.generators import generate_code
 from obfuscator.techniques.rename_vars import VariableRenamer
+from obfuscator.techniques.dead_code import DeadCodeInserter
 
 def main():
     parser = argparse.ArgumentParser(description='MiniC Obfuscation Tool')
@@ -23,7 +24,7 @@ def main():
         return
 
     try:
-        transformer = Transformer(techniques=[VariableRenamer()])
+        transformer = Transformer(techniques=[VariableRenamer(), DeadCodeInserter(probability=0.9)])
         obfuscated_ast = transformer.transform(ast)
         
         if obfuscated_ast is None:
