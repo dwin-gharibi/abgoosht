@@ -5,6 +5,7 @@ from obfuscator.generators import generate_code
 from obfuscator.techniques.rename_vars import VariableRenamer
 from obfuscator.techniques.dead_code import DeadCodeInserter
 from obfuscator.techniques.irrelevant_logging import IrrelevantLogging
+from obfuscator.techniques.misleading_comments import MisleadingComments
 
 def main():
     parser = argparse.ArgumentParser(description='MiniC Obfuscation Tool')
@@ -26,7 +27,7 @@ def main():
 
     try:
         transformer = Transformer(techniques=[VariableRenamer(), DeadCodeInserter(probability=0.9),
-                                              IrrelevantLogging(probability=0.9)])
+                                              IrrelevantLogging(probability=0.9), MisleadingComments(probability=0.5)])
         obfuscated_ast = transformer.transform(ast)
         
         if obfuscated_ast is None:
