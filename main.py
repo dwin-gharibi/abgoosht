@@ -15,7 +15,8 @@ from obfuscator.techniques.dummy_control import DummyControl
 from obfuscator.techniques.inline_functions import InlineFunctions
 from obfuscator.techniques.type_misleading import TypeMisleading
 from obfuscator.techniques.control_flattening import ControlFlattener
-
+from obfuscator.techniques.junk_inserter import JunkInserter
+from obfuscator.techniques.loop_unroller import LoopUnroller
 
 def main():
     parser = argparse.ArgumentParser(description='MiniC Obfuscation Tool')
@@ -40,7 +41,8 @@ def main():
                                               IrrelevantLogging(probability=0.9), MisleadingComments(probability=0.5),
                                               FunctionSplitter(), ExprComplexifier(), AliasGenerator(),
                                               ConstantFolding(), ReorderBlocks(), DummyControl(),
-                                              InlineFunctions(), TypeMisleading(), ControlFlattener()])
+                                              InlineFunctions(), TypeMisleading(), ControlFlattener(),
+                                              JunkInserter(probability=0.9), LoopUnroller()])
         obfuscated_ast = transformer.transform(ast)
         
         if obfuscated_ast is None:
