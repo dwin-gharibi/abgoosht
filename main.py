@@ -12,6 +12,8 @@ from obfuscator.techniques.alias_generator import AliasGenerator
 from obfuscator.techniques.constant_folding import ConstantFolding
 from obfuscator.techniques.reorder_blocks import ReorderBlocks
 from obfuscator.techniques.dummy_control import DummyControl
+from obfuscator.techniques.inline_functions import InlineFunctions
+from obfuscator.techniques.type_misleading import TypeMisleading
 
 def main():
     parser = argparse.ArgumentParser(description='MiniC Obfuscation Tool')
@@ -35,7 +37,8 @@ def main():
         transformer = Transformer(techniques=[VariableRenamer(), DeadCodeInserter(probability=0.9),
                                               IrrelevantLogging(probability=0.9), MisleadingComments(probability=0.5),
                                               FunctionSplitter(), ExprComplexifier(), AliasGenerator(),
-                                              ConstantFolding(), ReorderBlocks(), DummyControl()])
+                                              ConstantFolding(), ReorderBlocks(), DummyControl(),
+                                              InlineFunctions(), TypeMisleading()])
         obfuscated_ast = transformer.transform(ast)
         
         if obfuscated_ast is None:
