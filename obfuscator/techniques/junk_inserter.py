@@ -1,4 +1,4 @@
-from abgoosht_parser.c_ast import NodeVisitor, Compound, Decl, Constant, Assignment, ID, BinaryOp, TypeDecl, IdentifierType
+from abgoosht_parser.c_ast import NodeVisitor, Compound, Decl, Constant, Assignment, ID, BinaryOp, TypeDecl, IdentifierType, EmptyStatement
 import random
 import copy
 
@@ -12,69 +12,44 @@ class JunkInserter(NodeVisitor):
         if not node.block_items:
             return node
 
-        new_block_items = []
+        new_items = []
         for stmt in node.block_items:
-            new_block_items.append(stmt)
-
+            new_items.append(stmt)
             if random.random() < self.probability:
-                junk_stmt = self._generate_junk()
-                if junk_stmt:
-                    new_block_items.append(junk_stmt)
-
-        node.block_items = new_block_items
+                junk = self._generate_junk_stmt()
+                if junk:
+                    new_items.extend(junk if isinstance(junk, list) else [junk])
+        node.block_items = new_items
         return node
 
-    def _generate_junk(self):
+    def _generate_junk_stmt(self):
         choice = random.choice(['decl', 'assign', 'nop'])
-
         if choice == 'decl':
-            var_name = f"junk_var_{random.randint(1000, 9999)}"
-            const_value = random.randint(0, 100)
-            return Decl(
-                name=var_name,
-                quals=[],
-                storage=[],
-                funcspec=[],
-                type=self._make_typeint(),
-                init=Constant(type='int', value=str(const_value)),
-                bitsize=None,
-                align=None
-            )
+            var = f"junk_{random.randint(1000,9999)}"
+            init_val = Constant(type='int', value=str(random.randint(0,100)))
+            decl = Decl(name=var, quals=[], storage=[], funcspec=[],
+                        type=TypeDecl(declname=var, quals=[], align=None,
+                                      type=IdentifierType(names=['int']), coord=None),
+                        init=init_val, bitsize=None, align=None, coord=None)
+            return [decl]
 
-        elif choice == 'assign':
-            var_name = f"junk_var_{random.randint(1000, 9999)}"
-            decl = Decl(
-                name=var_name,
-                quals=[],
-                storage=[],
-                funcspec=[],
-                type=self._make_typeint(),
-                init=None,
-                bitsize=None,
-                align=None
-            )
-            assign = Assignment(
-                op='=',
-                lvalue=ID(var_name),
-                rvalue=BinaryOp(
-                    op='+',
-                    left=ID(var_name),
-                    right=Constant(type='int', value='0')
-                )
-            )
-            return Compound(block_items=[decl, assign])
+        if choice == 'assign':
+            var = f"junk_{random.randint(1000,9999)}"
+            decl = Decl(name=var, quals=[], storage=[], funcspec=[],
+                        type=TypeDecl(declname=var, quals=[], align=None,
+                                      type=IdentifierType(names=['int']), coord=None),
+                        init=None, bitsize=None, align=None, coord=None)
 
-        elif choice == 'nop':
-            return Constant(type='int', value='0')
+            assign = Assignment(op='=',
+                                lvalue=ID(name=var, coord=None),
+                                rvalue=BinaryOp(op='+',
+                                                left=ID(name=var, coord=None),
+                                                right=Constant(type='int', value='0')))
+            return [decl, assign]
 
-    def _make_typeint(self):
-        return TypeDecl(
-            declname='',
-            quals=[],
-            align=None,
-            type=IdentifierType(names=['int'])
-        )
+        return EmptyStatement()
 
-    def visit(self, node):
-        result = super().visit(node)
-        return result if result is not None else node
+    def generic_visit(self, node):
+        for _, child in node.children():
+            self.visit(child)
+        return node

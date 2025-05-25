@@ -1,74 +1,74 @@
-from abgoosht_parser.c_ast import *
-import random
+from abgoosht_parser.c_ast import (
+    NodeVisitor, FileAST, FuncDef, Compound, Decl,
+    TypeDecl, IdentifierType, ID, Constant, Assignment,
+    Case, Switch, While, Break, ParamList
+)
+import copy
 
 class ControlFlattener(NodeVisitor):
-    def __init__(self):
-        self.in_main = False
+    def visit_FileAST(self, node: FileAST):
+        self.generic_visit(node)
+        return node
 
     def visit_FuncDef(self, node: FuncDef):
         if node.decl.name == "main" and isinstance(node.body, Compound):
-            self.in_main = True
-            new_body = self.flatten_control_flow(node.body.block_items)
-            node.body.block_items = new_body
-            self.in_main = False
-        return node
+            orig_stmts = node.body.block_items or []
+            hoisted = []
+            for stmt in orig_stmts:
+                if isinstance(stmt, Decl) and stmt.name:
+                    decl_copy = copy.deepcopy(stmt)
+                    decl_copy.init = None
+                    hoisted.append(decl_copy)
 
-    def flatten_control_flow(self, statements):
-        if not statements:
-            return statements
-
-        blocks = []
-        num_blocks = len(statements)
-
-        control_var = Decl(
-            name='__cf_state',
-            quals=[],
-            align=None,
-            storage=[],
-            funcspec=[],
-            type=TypeDecl(
-                declname='__cf_state',
-                quals=[],
-                align=None,
-                type=IdentifierType(names=['int'])
-            ),
-            init=Constant(type='int', value='0'),
-            bitsize=None
-        )
-
-        for i, stmt in enumerate(statements):
-            block_items = [stmt]
-
-            if i + 1 < num_blocks:
-                block_items.append(
-                    Assignment(
-                        op='=',
-                        lvalue=ID('__cf_state'),
-                        rvalue=Constant(type='int', value=str(i + 1))
-                    )
-                )
-            else:
-                block_items.append(Break())
-
-            case_stmt = Case(
-                expr=Constant(type='int', value=str(i)),
-                stmts=block_items
+            control_var = Decl(
+                name='__cf_state', quals=[], storage=[], funcspec=[],
+                type=TypeDecl(declname='__cf_state', quals=[], align=None,
+                              type=IdentifierType(names=['int']), coord=None),
+                init=Constant(type='int', value='0'), bitsize=None,
+                align=None, coord=node.body.coord
             )
 
-            blocks.append(case_stmt)
+            flat = self._build_loop(orig_stmts)
+            node.body.block_items = hoisted + [control_var] + flat
+        return node
+
+    def _build_loop(self, statements):
+        cases = []
+        num = len(statements)
+        for idx, stmt in enumerate(statements):
+            block_items = []
+            if isinstance(stmt, Decl) and stmt.init:
+                assign = Assignment(
+                    op='=',
+                    lvalue=ID(name=stmt.name, coord=None),
+                    rvalue=stmt.init
+                )
+                block_items.append(assign)
+            elif not isinstance(stmt, Decl):
+                block_items.append(stmt)
+
+            block_items.append(
+                Assignment(
+                    op='=',
+                    lvalue=ID(name='__cf_state', coord=None),
+                    rvalue=Constant(type='int', value=str((idx+1) % num))
+                )
+            )
+
+            block_items.append(Break())
+            cases.append(Case(Constant(type='int', value=str(idx)), block_items))
 
         switch = Switch(
-            ID('__cf_state'),
-            Compound(blocks)
+            ID(name='__cf_state', coord=None),
+            Compound(cases)
         )
-
         loop = While(
             cond=Constant(type='int', value='1'),
             stmt=Compound([switch])
         )
+        return [loop]
 
-        return [control_var, loop]
-
-    def visit(self, node):
-        result = super().visit(node)
-        return result if result is not None else node
+    def generic_visit(self, node):
+        for _, child in node.children():
+            self.visit(child)
+        return node

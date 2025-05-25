@@ -21,8 +21,14 @@ class IrrelevantLogging(NodeVisitor):
 
         fmt_str = Constant(type='string', value=f"\"LOG {self.counter}: %d\\n\"")
         rand_val = Constant(type='int', value=str(random.randint(0, 100)))
-        args = ExprList(exprs=[fmt_str, rand_val], coord=node.coord)
-        call = FuncCall(name=ID(name='printf', coord=node.coord),
+
+        args = ExprList(exprs=[
+            ID(name='stderr', coord=node.coord),
+            fmt_str,
+            rand_val
+        ], coord=node.coord)
+
+        call = FuncCall(name=ID(name='fprintf', coord=node.coord),
                         args=args,
                         coord=node.coord)
 
