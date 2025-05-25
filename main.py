@@ -8,6 +8,8 @@ from obfuscator.techniques.irrelevant_logging import IrrelevantLogging
 from obfuscator.techniques.misleading_comments import MisleadingComments
 from obfuscator.techniques.function_splitter import FunctionSplitter
 from obfuscator.techniques.expr_complexifier import ExprComplexifier
+from obfuscator.techniques.alias_generator import AliasGenerator
+
 
 def main():
     parser = argparse.ArgumentParser(description='MiniC Obfuscation Tool')
@@ -30,7 +32,7 @@ def main():
     try:
         transformer = Transformer(techniques=[VariableRenamer(), DeadCodeInserter(probability=0.9),
                                               IrrelevantLogging(probability=0.9), MisleadingComments(probability=0.5),
-                                              FunctionSplitter(), ExprComplexifier()])
+                                              FunctionSplitter(), ExprComplexifier(), AliasGenerator()])
         obfuscated_ast = transformer.transform(ast)
         
         if obfuscated_ast is None:
