@@ -17,6 +17,8 @@ from obfuscator.techniques.type_misleading import TypeMisleading
 from obfuscator.techniques.control_flattening import ControlFlattener
 from obfuscator.techniques.junk_inserter import JunkInserter
 from obfuscator.techniques.loop_unroller import LoopUnroller
+from obfuscator.techniques.struct_obfuscator import StructObfuscator
+from obfuscator.techniques.opaque_predicate import OpaquePredicate
 
 def main():
     parser = argparse.ArgumentParser(description='MiniC Obfuscation Tool')
@@ -38,11 +40,13 @@ def main():
 
     try:
         transformer = Transformer(techniques=[VariableRenamer(), DeadCodeInserter(probability=0.9),
-                                              IrrelevantLogging(probability=0.9), MisleadingComments(probability=0.5),
-                                              FunctionSplitter(), ExprComplexifier(), AliasGenerator(),
+                                              MisleadingComments(probability=0.5),
+                                              ExprComplexifier(), AliasGenerator(),
                                               ConstantFolding(), ReorderBlocks(), DummyControl(),
-                                              InlineFunctions(), TypeMisleading(), ControlFlattener(),
-                                              JunkInserter(probability=0.9), LoopUnroller()])
+                                              InlineFunctions(), TypeMisleading(), LoopUnroller(),
+                                              StructObfuscator(add_dummy_fields=True, rename_fields=True), IrrelevantLogging(probability=0.9),
+                                              FunctionSplitter(), ControlFlattener(), JunkInserter(probability=0.9),
+                                              OpaquePredicate()])
         obfuscated_ast = transformer.transform(ast)
         
         if obfuscated_ast is None:
