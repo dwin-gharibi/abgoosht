@@ -19,6 +19,7 @@ from obfuscator.techniques.junk_inserter import JunkInserter
 from obfuscator.techniques.loop_unroller import LoopUnroller
 from obfuscator.techniques.struct_obfuscator import StructObfuscator
 from obfuscator.techniques.opaque_predicate import OpaquePredicate
+from obfuscator.techniques.fake_recursion import FakeRecursion
 
 def main():
     parser = argparse.ArgumentParser(description='MiniC Obfuscation Tool')
@@ -46,7 +47,7 @@ def main():
                                               InlineFunctions(), TypeMisleading(), LoopUnroller(),
                                               StructObfuscator(add_dummy_fields=True, rename_fields=True), IrrelevantLogging(probability=0.9),
                                               FunctionSplitter(), ControlFlattener(), JunkInserter(probability=0.9),
-                                              OpaquePredicate()])
+                                              OpaquePredicate(), FakeRecursion()])
         obfuscated_ast = transformer.transform(ast)
         
         if obfuscated_ast is None:
