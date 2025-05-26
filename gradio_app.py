@@ -179,4 +179,4 @@ with gr.Blocks(title="MiniC Obfuscator") as demo:
                   inputs=[code_input, selected_techniques, dead_prob, log_prob, comment_prob, junk_prob],
                   outputs=[code_output, benchmarks])
 
-demo.launch()
+demo.launch(server_port=80)
