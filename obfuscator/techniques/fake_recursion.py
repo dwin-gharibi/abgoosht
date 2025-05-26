@@ -11,22 +11,22 @@ class FakeRecursion(NodeVisitor):
         self.probability = probability
         self.in_func = False
         self.has_declared_unused = set()
+        self.current_func_name = None
 
     def visit_FileAST(self, node: FileAST):
         fake_func = self._create_fake_rec_function()
         node.ext.insert(0, fake_func)
-
         self.generic_visit(node)
         return node
 
     def visit_FuncDef(self, node: FuncDef):
         self.in_func = True
-        func_name = node.decl.name
+        self.current_func_name = node.decl.name
 
         if not node.body.block_items:
             node.body.block_items = []
 
-        if func_name not in self.has_declared_unused:
+        if node.decl.name not in self.has_declared_unused:
             unused_decl = Decl(
                 name="unused", quals=[], storage=[], funcspec=[],
                 align=None, bitsize=None,
@@ -37,10 +37,11 @@ class FakeRecursion(NodeVisitor):
                 init=None, coord=node.decl.coord
             )
             node.body.block_items.insert(0, unused_decl)
-            self.has_declared_unused.add(func_name)
+            self.has_declared_unused.add(node.decl.name)
 
         self.visit(node.body)
         self.in_func = False
+        self.current_func_name = None
         return node
 
     def visit_Compound(self, node: Compound):
@@ -51,7 +52,7 @@ class FakeRecursion(NodeVisitor):
         for stmt in node.block_items:
             new_items.append(stmt)
 
-            if self.in_func and random.random() < self.probability:
+            if self.in_func and self.current_func_name != "__fake_rec" and random.random() < self.probability:
                 fake_call = Assignment(
                     op="=",
                     lvalue=ID(name="unused"),
