@@ -23,6 +23,9 @@ from obfuscator.techniques.junk_inserter import JunkInserter
 from obfuscator.techniques.loop_unroller import LoopUnroller
 from obfuscator.techniques.struct_obfuscator import StructObfuscator
 from obfuscator.techniques.opaque_predicate import OpaquePredicate
+from obfuscator.techniques.fake_recursion import FakeRecursion
+from obfuscator.techniques.macro_hell import MacroHell
+
 import subprocess
 
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
@@ -113,13 +116,15 @@ def benchmark_files(original_code, obfuscated_code):
 """
 
 
-def apply_obfuscation(code, selected, dead_prob, log_prob, comment_prob, junk_prob):
+def apply_obfuscation(code, selected, dead_prob, log_prob, comment_prob, junk_prob, fake_depth, fake_prob, macro_prob, max_macros, opaque_prob):
     ast = parse_code(code)
     if not ast:
         return "Parsing failed.", ""
 
     technique_map = {
         "VariableRenamer": VariableRenamer(),
+        "MacroHell": MacroHell(max_macros=max_macros, probability=macro_prob),
+        "FakeRecursion": FakeRecursion(probability=fake_prob, depth=fake_depth),
         "DeadCodeInserter": DeadCodeInserter(probability=dead_prob),
         "IrrelevantLogging": IrrelevantLogging(probability=log_prob),
         "MisleadingComments": MisleadingComments(probability=comment_prob),
@@ -135,7 +140,7 @@ def apply_obfuscation(code, selected, dead_prob, log_prob, comment_prob, junk_pr
         "JunkInserter": JunkInserter(probability=junk_prob),
         "LoopUnroller": LoopUnroller(),
         "StructObfuscator": StructObfuscator(),
-        "OpaquePredicate": OpaquePredicate()
+        "OpaquePredicate": OpaquePredicate(probability=opaque_prob)
     }
 
     chosen_techniques = [technique_map[name] for name in selected if name in technique_map]
@@ -152,7 +157,7 @@ techniques_list = [
     "VariableRenamer", "DeadCodeInserter", "IrrelevantLogging", "MisleadingComments",
     "FunctionSplitter", "ExprComplexifier", "AliasGenerator", "ConstantFolding",
     "ReorderBlocks", "DummyControl", "InlineFunctions", "TypeMisleading",
-    "ControlFlattener", "JunkInserter", "LoopUnroller", "StructObfuscator", "OpaquePredicate"
+    "ControlFlattener", "JunkInserter", "LoopUnroller", "StructObfuscator", "OpaquePredicate", "FakeRecursion", "MacroHell"
 ]
 
 with gr.Blocks(title="MiniC Obfuscator") as demo:
@@ -169,6 +174,14 @@ int main(){
     with gr.Accordion("🔧 Obfuscation Settings", open=True):
         selected_techniques = gr.CheckboxGroup(choices=techniques_list, label="Obfuscation Techniques",
                                                value=["VariableRenamer", "DeadCodeInserter"])
+        fake_depth = gr.Slider(minimum=0, maximum=10, step=1, value=3, label="Fake Recursion Depth")
+        fake_prob = gr.Slider(minimum=0.0, maximum=1.0, step=0.1, value=0.8, label="Fake Recursion Insertion Probability")
+
+        opaque_prob = gr.Slider(minimum=0.0, maximum=1.0, step=0.1, value=0.8, label="Opaque Predicate Insertion Probability")
+        
+        max_macros = gr.Slider(minimum=0, maximum=10, step=1, value=5, label="Macro Hell Max Macros")
+        macro_prob = gr.Slider(minimum=0.0, maximum=1.0, step=0.1, value=0.8, label="Macro Hell Insertion Probability")
+
         dead_prob = gr.Slider(minimum=0.0, maximum=1.0, step=0.1, value=0.8, label="Dead Code Insertion Probability")
         log_prob = gr.Slider(minimum=0.0, maximum=1.0, step=0.1, value=0.8, label="Irrelevant Logging Probability")
         comment_prob = gr.Slider(minimum=0.0, maximum=1.0, step=0.1, value=0.5, label="Misleading Comment Probability")
@@ -181,7 +194,7 @@ int main(){
         benchmarks = gr.Markdown(label="📈 Benchmark Results")
 
     run_btn.click(fn=apply_obfuscation,
-                  inputs=[code_input, selected_techniques, dead_prob, log_prob, comment_prob, junk_prob],
+                  inputs=[code_input, selected_techniques, dead_prob, log_prob, comment_prob, junk_prob, fake_depth, fake_prob, macro_prob, max_macros, opaque_prob],
                   outputs=[code_output, benchmarks])
 
 demo.launch(server_name="0.0.0.0", server_port=80)
