@@ -159,7 +159,12 @@ with gr.Blocks(title="MiniC Obfuscator") as demo:
     gr.Markdown("# 🍲 Abgoosht: MiniC Code Obfuscator")
     gr.Markdown("Paste your C code, select obfuscation techniques, and get obfuscated output + benchmark comparison.")
 
-    code_input = gr.Code(label="Input MiniC Code", language="c")
+    code_input = gr.Code(label="Input MiniC Code", language="c", value="""
+int main(){
+    printf("Hello world");
+    return 0;
+}
+""")
 
     with gr.Accordion("🔧 Obfuscation Settings", open=True):
         selected_techniques = gr.CheckboxGroup(choices=techniques_list, label="Obfuscation Techniques",
