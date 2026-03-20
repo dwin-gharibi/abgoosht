@@ -3,8 +3,6 @@
 [![Python Version](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/downloads/release/python-311/)
 [![Docker](https://img.shields.io/badge/docker-supported-blue.svg)](https://hub.docker.com)
 [![License](https://img.shields.io/badge/license-Unlicensed-orange)]()
-[![Issues](https://img.shields.io/github/issues-raw/dwin-gharibi/abgoosht)](https://github.com/dwin-gharibi/abgoosht/issues)
-[![Language](https://img.shields.io/github/languages/top/dwin-gharibi/abgoosht)](https://github.com/dwin-gharibi/abgoosht)
 [![Build](https://img.shields.io/badge/Build-Manual-lightgrey)]()
 [![Gradio](https://img.shields.io/badge/UI-Gradio-ffcf49)](https://gradio.app/)
 [![CI Status](https://img.shields.io/badge/CI-No%20CI-lightgrey)]() <!-- Add actual CI badge if configured -->
